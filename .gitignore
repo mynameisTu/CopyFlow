@@ -1,0 +1,26 @@
+# .NET build outputs
+**/bin/
+**/obj/
+publish/
+dist/
+artifacts/
+TestResults/
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.user
+*.suo
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+**/secrets.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision

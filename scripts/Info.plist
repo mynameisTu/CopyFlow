@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>ScanToCopy</string>
+    <key>CFBundleDisplayName</key>
+    <string>Scan To Copy</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.yourcompany.scantocopy</string>
+    <key>CFBundleVersion</key>
+    <string>1.0.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0.0</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleExecutable</key>
+    <string>ScanToCopy</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon.icns</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>11.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright © 2026</string>
+    <!-- macOS yêu cầu khai báo lý do truy cập một số thiết bị; scanner USB
+         thường không cần entitlement đặc biệt, nhưng nếu gặp lỗi quyền,
+         thêm NSCameraUsageDescription/NSRemovableVolumesUsageDescription tại đây -->
+</dict>
+</plist>

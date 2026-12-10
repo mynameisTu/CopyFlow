@@ -1,0 +1,336 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ScanToCopy.MainWindow"
+        Title="Scan To Copy"
+        Width="1020" Height="1080"
+        MinWidth="860" MinHeight="700"
+        CanResize="True"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Styles>
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="TextBlock.sectionDesc">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="Gray" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.fieldLabel">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="Gray" />
+        </Style>
+    </Window.Styles>
+
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="16">
+
+            <TextBlock Text="🖨️ Scan To Copy"
+                       FontSize="30" FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,4" />
+
+            <!-- Cài đặt chung -->
+            <Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="⚙️ Cài đặt chung" Classes="sectionTitle" />
+                    <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto">
+                        <StackPanel Grid.Row="0" Grid.Column="0" Spacing="6">
+                            <TextBlock Text="Độ phân giải (DPI):" FontSize="13" />
+                            <ComboBox Name="DpiComboBox" HorizontalAlignment="Stretch" SelectedIndex="2" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="0" Grid.Column="2" Spacing="6">
+                            <TextBlock Text="Số bản in:" FontSize="13" />
+                            <ComboBox Name="CopiesComboBox" HorizontalAlignment="Stretch" SelectedIndex="0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border BorderBrush="LightGray" BorderThickness="0,1,0,0" Margin="0,4,0,0" />
+
+                    <CheckBox Name="AutoSaveCheckBox" Content="📁 Tự động lưu 1 bản PDF vào thư mục" Click="OnAutoSaveToggle" />
+                    <Grid ColumnDefinitions="*,10,Auto">
+                        <TextBlock Grid.Column="0" Name="AutoSaveFolderLabel" Text="Chưa chọn thư mục"
+                                   VerticalAlignment="Center" Foreground="Gray" TextTrimming="CharacterEllipsis" />
+                        <Button Grid.Column="2" Content="Chọn thư mục..." Click="OnChooseAutoSaveFolderClick" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Tab chọn chế độ -->
+            <TabControl>
+
+                <!-- TAB 1: Copy thường -->
+                <TabItem Header="📄  Copy thường">
+                    <StackPanel Spacing="14" Margin="0,16,0,0">
+                        <TextBlock Text="Photo giấy tờ qua khay ADF (tự động nạp giấy)." Classes="sectionDesc" />
+
+                        <Grid ColumnDefinitions="*,16,*">
+                            <StackPanel Grid.Column="0" Spacing="6">
+                                <TextBlock Text="Chế độ copy:" FontSize="13" />
+                                <ComboBox Name="CopyModeComboBox" HorizontalAlignment="Stretch" SelectedIndex="0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="6">
+                                <TextBlock Text="Chế độ màu:" FontSize="13" />
+                                <ComboBox Name="ColorModeComboBox" HorizontalAlignment="Stretch" SelectedIndex="0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,12,*" Margin="0,8,0,0">
+                            <Button Grid.Column="0" Name="CopyButton" Content="🖨️  COPY"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                    Height="58" FontSize="20" FontWeight="Bold" Click="OnCopyClick" />
+                            <Button Grid.Column="2" Name="SavePdfButton" Content="💾  Lưu file PDF"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                    Height="58" FontSize="16" FontWeight="Bold" Click="OnSavePdfClick" />
+                        </Grid>
+                    </StackPanel>
+                </TabItem>
+
+                <!-- TAB 2: CCCD -->
+                <TabItem Header="🪪  CCCD / CMND">
+                    <StackPanel Spacing="14" Margin="0,16,0,0">
+                        <TextBlock Text="Copy CCCD/CMND (2 mặt lên 1 tờ)" Classes="sectionTitle" />
+                        <TextBlock Text="Dùng mặt kính (flatbed), không qua khay ADF. Quét mặt trước, lật thẻ, quét mặt sau — 2 mặt tự ghép chung 1 tờ A4 khi in."
+                                   Classes="sectionDesc" />
+
+                        <Button Name="IdCardButton" Content="1️⃣  Bắt đầu Copy CCCD (đặt mặt trước lên kính)"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Height="52" FontSize="15" FontWeight="Bold" Click="OnIdCardStartClick" />
+
+                        <Button Name="IdCardBackButton" Content="2️⃣  Đã lật mặt sau CCCD lên kính — Tiếp tục"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Height="52" FontSize="15" FontWeight="Bold" IsVisible="False" Click="OnIdCardBackClick" />
+                    </StackPanel>
+                </TabItem>
+
+                <!-- TAB 3: Book Copy -->
+                <TabItem Header="📖  Book Copy">
+                    <StackPanel Spacing="14" Margin="0,16,0,4">
+                        <TextBlock Text="Book Copy" Classes="sectionTitle" />
+                        <TextBlock Text="Đặt sách lên mặt kính (flatbed). Chọn chế độ bên dưới rồi bấm Quét — sau mỗi lần quét, chỉnh sửa và bấm Accept để thêm vào tài liệu."
+                                   Classes="sectionDesc" />
+
+                        <!-- Mode -->
+                        <TextBlock Text="Chế độ:" FontSize="13" FontWeight="Bold" Margin="0,4,0,0" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <RadioButton Name="BookModeOff" GroupName="BookMode" Content="Off" />
+                            <RadioButton Name="BookModeLeftPage" GroupName="BookMode" Content="Left Page" />
+                            <RadioButton Name="BookModeRightPage" GroupName="BookMode" Content="Right Page" />
+                            <RadioButton Name="BookModeFacingPages" GroupName="BookMode" Content="Facing Pages (2 trang)" />
+                        </StackPanel>
+
+                        <!-- Crop -->
+                        <TextBlock Text="Crop:" FontSize="13" FontWeight="Bold" Margin="0,4,0,0" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <RadioButton Name="CropModeAuto" GroupName="CropMode" Content="Auto Crop (dò mép giấy)" />
+                            <RadioButton Name="CropModeManual" GroupName="CropMode" Content="Manual Crop (tự kéo khung)" />
+                        </StackPanel>
+
+                        <!-- Rotate + Deskew -->
+                        <Grid ColumnDefinitions="*,16,*" Margin="0,8,0,0">
+                            <StackPanel Grid.Column="0" Spacing="6">
+                                <TextBlock Text="Rotate (mặc định cho mỗi lần quét):" FontSize="13" FontWeight="Bold" />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Button Name="RotateBtn0" Content="0°" Width="56" Click="OnRotatePresetClick" Tag="0" />
+                                    <Button Name="RotateBtn90" Content="90°" Width="56" Click="OnRotatePresetClick" Tag="90" />
+                                    <Button Name="RotateBtn180" Content="180°" Width="56" Click="OnRotatePresetClick" Tag="180" />
+                                    <Button Name="RotateBtn270" Content="270°" Width="56" Click="OnRotatePresetClick" Tag="270" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="6">
+                                <TextBlock Text="Deskew:" FontSize="13" FontWeight="Bold" />
+                                <Button Name="AutoStraightenButton" Content="📐 Auto Straighten (quét lại)"
+                                        HorizontalAlignment="Stretch" Click="OnAutoStraightenClick" IsEnabled="False" />
+                                <TextBlock Text="Lưu ý: SDK không hỗ trợ chỉnh thẳng hậu kỳ (Hough Transform) — nút này quét LẠI trang với tính năng auto-deskew của scanner."
+                                           FontSize="10" Foreground="Gray" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Border Erase -->
+                        <TextBlock Text="Border Erase (mm):" FontSize="13" FontWeight="Bold" Margin="0,8,0,0" />
+                        <Grid ColumnDefinitions="*,10,*,10,*,10,*">
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Top" Classes="fieldLabel" />
+                                <NumericUpDown Name="BorderEraseTopInput" Minimum="0" Maximum="50" Increment="1" Value="0" FormatString="0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="4">
+                                <TextBlock Text="Bottom" Classes="fieldLabel" />
+                                <NumericUpDown Name="BorderEraseBottomInput" Minimum="0" Maximum="50" Increment="1" Value="0" FormatString="0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4" Spacing="4">
+                                <TextBlock Text="Left" Classes="fieldLabel" />
+                                <NumericUpDown Name="BorderEraseLeftInput" Minimum="0" Maximum="50" Increment="1" Value="0" FormatString="0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="6" Spacing="4">
+                                <TextBlock Text="Right" Classes="fieldLabel" />
+                                <NumericUpDown Name="BorderEraseRightInput" Minimum="0" Maximum="50" Increment="1" Value="0" FormatString="0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Center Erase -->
+                        <Grid ColumnDefinitions="140,*,50" Margin="0,8,0,0">
+                            <TextBlock Grid.Column="0" Text="Center Erase (mm):" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" />
+                            <Slider Grid.Column="1" Name="CenterEraseSlider" Minimum="0" Maximum="30" Value="8"
+                                    TickFrequency="1" ValueChanged="OnCenterEraseChanged" />
+                            <TextBlock Grid.Column="2" Name="CenterEraseValueLabel" Text="8 mm" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <!-- Margin Shift -->
+                        <TextBlock Text="Margin Shift:" FontSize="13" FontWeight="Bold" Margin="0,8,0,0" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <RadioButton Name="MarginShiftNone" GroupName="MarginShift" Content="Không" IsChecked="True" />
+                            <RadioButton Name="MarginShiftLeft" GroupName="MarginShift" Content="Left" />
+                            <RadioButton Name="MarginShiftRight" GroupName="MarginShift" Content="Right" />
+                        </StackPanel>
+                        <Grid ColumnDefinitions="*,50" Margin="0,4,0,0">
+                            <Slider Grid.Column="0" Name="MarginShiftSlider" Minimum="0" Maximum="20" Value="0"
+                                    TickFrequency="1" ValueChanged="OnMarginShiftChanged" />
+                            <TextBlock Grid.Column="1" Name="MarginShiftValueLabel" Text="0 mm" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <!-- In ấn -->
+                        <TextBlock Text="Tùy chọn in:" FontSize="13" FontWeight="Bold" Margin="0,8,0,0" />
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <CheckBox Name="BookDuplexCheckBox" Content="📑 In 2 mặt (Duplex)" />
+                            <CheckBox Name="BookCombine2UpCheckBox" Content="🗂️ Ghép 2 trang / 1 tờ" />
+                        </StackPanel>
+
+                        <TextBlock Name="BookStatusText" Text="Chưa quét trang nào." FontSize="13" Foreground="#3B82F6" FontWeight="Bold" Margin="0,10,0,0" />
+
+                        <Button Name="BookScanPageButton" Content="📷  Quét trang"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Height="52" FontSize="15" FontWeight="Bold" Click="OnBookScanPageClick" />
+
+                        <Grid ColumnDefinitions="*,12,*">
+                            <Button Grid.Column="0" Name="BookFinishButton" Content="✅  Hoàn tất (xem trước &amp; in)"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                    Height="48" FontSize="14" FontWeight="Bold" IsEnabled="False" Click="OnBookFinishClick" />
+                            <Button Grid.Column="2" Name="BookResetButton" Content="🔄  Bắt đầu lại"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                    Height="48" FontSize="14" IsEnabled="False" Click="OnBookResetClick" />
+                        </Grid>
+                    </StackPanel>
+                </TabItem>
+
+            </TabControl>
+
+            <!-- ================================================================
+                 Khu vực chỉnh sửa từng trang Book Copy (hiện ra sau mỗi lần quét)
+                 ================================================================ -->
+            <Border Name="BookEditPanel" IsVisible="False"
+                    BorderBrush="#F59E0B" BorderThickness="2" CornerRadius="10"
+                    Background="#0AF59E0B" Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="✏️ Chỉnh sửa trang vừa quét" FontWeight="Bold" FontSize="16" />
+                    <TextBlock Name="BookEditHintText"
+                               Text="Dùng thanh trượt bên dưới để chỉnh crop và vị trí gáy sách."
+                               FontSize="12" Foreground="Gray" TextWrapping="Wrap" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="8" Name="SpineOrientationPanel">
+                        <TextBlock Text="Hướng gáy sách:" VerticalAlignment="Center" FontSize="12" FontWeight="Bold" />
+                        <RadioButton Name="SpineOrientationHorizontal" GroupName="SpineOrientation"
+                                     Content="Nằm ngang (tách trên/dưới)" IsChecked="True" />
+                        <RadioButton Name="SpineOrientationVertical" GroupName="SpineOrientation"
+                                     Content="Thẳng đứng (tách trái/phải)" />
+                    </StackPanel>
+
+                    <Canvas Name="BookEditOverlayCanvas" Background="Transparent" ClipToBounds="True"
+                            HorizontalAlignment="Center">
+                        <Image Name="BookEditImageControl" Stretch="Fill" />
+                        <Rectangle Name="CropRectVisual" Stroke="#3B82F6" StrokeThickness="3"
+                                   Fill="#153B82F6" IsHitTestVisible="False" />
+                        <Rectangle Name="SpineLineVisual" Fill="#EF4444" IsHitTestVisible="False" IsVisible="False" />
+                    </Canvas>
+
+                    <!-- Chỉnh crop bằng thanh trượt (chỉ hiện khi chọn Manual Crop) -->
+                    <StackPanel Name="ManualCropSlidersPanel" Spacing="4" IsVisible="False" Margin="0,8,0,0">
+                        <TextBlock Text="Chỉnh crop (Manual):" FontSize="12" FontWeight="Bold" />
+                        <Grid ColumnDefinitions="90,*,50">
+                            <TextBlock Grid.Column="0" Text="Trái" VerticalAlignment="Center" FontSize="12" />
+                            <Slider Grid.Column="1" Name="CropLeftSlider" Minimum="0" Maximum="95" Value="5"
+                                    ValueChanged="OnCropSliderChanged" />
+                            <TextBlock Grid.Column="2" Name="CropLeftValueLabel" Text="5%" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid ColumnDefinitions="90,*,50">
+                            <TextBlock Grid.Column="0" Text="Trên" VerticalAlignment="Center" FontSize="12" />
+                            <Slider Grid.Column="1" Name="CropTopSlider" Minimum="0" Maximum="95" Value="5"
+                                    ValueChanged="OnCropSliderChanged" />
+                            <TextBlock Grid.Column="2" Name="CropTopValueLabel" Text="5%" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid ColumnDefinitions="90,*,50">
+                            <TextBlock Grid.Column="0" Text="Phải" VerticalAlignment="Center" FontSize="12" />
+                            <Slider Grid.Column="1" Name="CropRightSlider" Minimum="5" Maximum="100" Value="95"
+                                    ValueChanged="OnCropSliderChanged" />
+                            <TextBlock Grid.Column="2" Name="CropRightValueLabel" Text="95%" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid ColumnDefinitions="90,*,50">
+                            <TextBlock Grid.Column="0" Text="Dưới" VerticalAlignment="Center" FontSize="12" />
+                            <Slider Grid.Column="1" Name="CropBottomSlider" Minimum="5" Maximum="100" Value="95"
+                                    ValueChanged="OnCropSliderChanged" />
+                            <TextBlock Grid.Column="2" Name="CropBottomValueLabel" Text="95%" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Chỉnh vị trí gáy sách bằng thanh trượt (chỉ hiện khi Facing Pages) -->
+                    <Grid Name="SpineSliderPanel" ColumnDefinitions="90,*,50" IsVisible="False" Margin="0,4,0,0">
+                        <TextBlock Grid.Column="0" Text="Vị trí gáy" VerticalAlignment="Center" FontSize="12" FontWeight="Bold" />
+                        <Slider Grid.Column="1" Name="SpinePositionSlider" Minimum="5" Maximum="95" Value="50"
+                                ValueChanged="OnSpineSliderChanged" />
+                        <TextBlock Grid.Column="2" Name="SpinePositionValueLabel" Text="50%" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,10,*,10,*,10,*">
+                        <Button Grid.Column="0" Name="BookRotate90Button" Content="↻ Rotate 90°"
+                                HorizontalAlignment="Stretch" Height="44" Click="OnBookEditRotateClick" />
+                        <Button Grid.Column="2" Name="BookDeleteButton" Content="🗑️ Delete"
+                                HorizontalAlignment="Stretch" Height="44" Click="OnBookDeleteClick" />
+                        <Button Grid.Column="4" Name="BookReplaceButton" Content="🔁 Replace"
+                                HorizontalAlignment="Stretch" Height="44" Click="OnBookReplaceClick" />
+                        <Button Grid.Column="6" Name="BookAcceptButton" Content="✅ Accept"
+                                HorizontalAlignment="Stretch" Height="44" FontWeight="Bold" Click="OnBookAcceptClick" />
+                    </Grid>
+                </StackPanel>
+
+            </Border>
+
+            <!-- Xem trước cuối cùng (dùng chung cho Copy / Lưu PDF / Book Copy hoàn tất) -->
+            <Border Name="PreviewPanel" IsVisible="False"
+                    BorderBrush="#3B82F6" BorderThickness="2" CornerRadius="10"
+                    Background="#0A3B82F6" Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="🔍 Xem trước kết quả scan" FontWeight="Bold" FontSize="16" />
+
+                    <Image Name="PreviewImageControl" Stretch="Uniform" MaxHeight="620" />
+
+                    <ScrollViewer Name="PreviewThumbnailsScroll"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  IsVisible="False" MaxHeight="280">
+                        <StackPanel Name="PreviewThumbnailsPanel" Orientation="Horizontal" Spacing="10" />
+                    </ScrollViewer>
+
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Button Grid.Column="0" Name="ConfirmActionButton" Content="Xác nhận"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Height="48" FontSize="16" FontWeight="Bold" Click="OnConfirmActionClick" />
+                        <Button Grid.Column="2" Name="CancelPreviewButton" Content="Hủy, không dùng"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Height="48" FontSize="16" Click="OnCancelPreviewClick" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Button Name="CancelBusyButton" Content="⛔ Hủy"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Height="42" FontSize="15" IsVisible="False" Click="OnCancelBusyClick" />
+
+            <TextBlock Name="StatusText" Text="Sẵn sàng. Đặt giấy vào khay ADF và bấm COPY."
+                       TextWrapping="Wrap" Foreground="Gray" FontSize="13" />
+
+            <ProgressBar Name="ProgressIndicator" IsIndeterminate="True" IsVisible="False" Height="6" />
+
+        </StackPanel>
+    </ScrollViewer>
+
+</Window>
